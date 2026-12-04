@@ -1,9 +1,8 @@
-import type { CSSProperties } from "react"
-import Image from "next/image"
-import Link from "next/link"
+import type { CSSProperties, ReactNode } from "react"
+import Image from "@/components/compat/image"
+import Link from "@/components/compat/link"
 import { ArrowUpRight } from "lucide-react"
 
-import { FlickeringGrid } from "@/components/ui/flickering-grid"
 import {
   ApplePayIcon,
   GooglePayIcon,
@@ -73,7 +72,9 @@ const WORDMARK = "Entertainment, everywhere"
 
 // Shared geometry only — both layers must use the same pitch so the clipped
 // wordmark stays in register with the ambient field behind it.
-const GRID_PROPS = {
+// The two FlickeringGrid islands are rendered by src/layouts/BaseLayout.astro
+// with these props and passed in as `ambientGrid` and `wordmarkGrid`.
+export const GRID_PROPS = {
   squareSize: 2,
   gridGap: 2,
   flickerChance: 0.2,
@@ -108,7 +109,13 @@ const CLIP_STYLE: CSSProperties = {
   WebkitMaskRepeat: "no-repeat",
 }
 
-export function Footer() {
+export function Footer({
+  ambientGrid,
+  wordmarkGrid,
+}: {
+  ambientGrid?: ReactNode
+  wordmarkGrid?: ReactNode
+}) {
   return (
     // No border-t here — the CTA section's bottom rule is the separator, and
     // it spans the full outer frame rather than stopping at the inner one.
@@ -214,20 +221,9 @@ export function Footer() {
         aria-hidden
         style={FADE_STYLE}
       >
-        <FlickeringGrid
-          {...GRID_PROPS}
-          color="rgb(120, 120, 120)"
-          maxOpacity={0.35}
-          className="absolute inset-0"
-        />
+        {ambientGrid}
         <div className="absolute inset-0" style={CLIP_STYLE}>
-          <FlickeringGrid
-            {...GRID_PROPS}
-            color="rgb(233, 31, 42)"
-            minOpacity={0.55}
-            maxOpacity={1}
-            className="absolute inset-0"
-          />
+          {wordmarkGrid}
         </div>
       </div>
     </footer>

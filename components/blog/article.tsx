@@ -1,23 +1,35 @@
-﻿import Link from "next/link";
+﻿import Link from "@/components/compat/link";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import type { ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/blog/breadcrumbs";
 import { PostImage } from "@/components/blog/post-image";
-import { TableOfContents } from "@/components/blog/table-of-contents";
 import { JsonLd } from "@/components/seo/json-ld";
 import { formatDate, type ArticleSection, type Post } from "@/lib/content";
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
-import { extractToc } from "@/lib/toc";
 
-/** Full article page, shared by blog posts and news items. */
-export function Article({ post, section }: { post: Post; section: ArticleSection }) {
+/**
+ * Full article page, shared by blog posts and news items. The two table of
+ * contents islands (`variant="mobile"` and `variant="sidebar"`, built from
+ * extractToc(content)) are rendered by the Astro page and passed in.
+ */
+export function Article({
+  post,
+  section,
+  tocMobile,
+  tocSidebar,
+}: {
+  post: Post;
+  section: ArticleSection;
+  tocMobile?: ReactNode;
+  tocSidebar?: ReactNode;
+}) {
   const { meta, content } = post;
   const path = `${section.path}/${meta.slug}`;
-  const toc = extractToc(content);
   const internal = meta.related.filter((link) => !link.href.startsWith("http"));
   const sources = meta.related.filter((link) => link.href.startsWith("http"));
   const faq = faqJsonLd(meta.faqs);
@@ -78,7 +90,7 @@ export function Article({ post, section }: { post: Post; section: ArticleSection
       <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <div className="mx-auto max-w-5xl lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-10">
           <article className="mx-auto w-full max-w-[720px] min-w-0 lg:mx-0">
-            <TableOfContents items={toc} variant="mobile" />
+            {tocMobile}
 
             <div className="blog-prose prose max-w-none">
               {/* rehype-raw lets posts embed HTML (figures, video, iframes);
@@ -163,7 +175,7 @@ export function Article({ post, section }: { post: Post; section: ArticleSection
           </article>
 
           <aside className="sticky top-28 hidden self-start lg:block">
-            <TableOfContents items={toc} variant="sidebar" />
+            {tocSidebar}
           </aside>
         </div>
       </section>

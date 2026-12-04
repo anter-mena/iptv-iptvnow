@@ -1,6 +1,29 @@
-import { ImageResponse } from "next/og";
+import { ImageResponse } from "@vercel/og";
 
+import type { ArticleSection } from "@/lib/content";
 import { BASE_URL, SITE_NAME } from "@/lib/seo";
+
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
+
+// The ?query on each section's image URL. These are the cache-busting hashes
+// Next.js gave the two opengraph-image routes, kept so every post keeps the
+// exact og:image URL it was shared with. Change a value (any new string) when
+// the card design below changes, so social networks fetch the new image.
+const OG_IMAGE_VERSION: Record<string, string> = {
+  "/blog": "158256b540a4da44",
+  "/news": "ef8e0018a0dabda6",
+};
+
+/** og:image / twitter:image entry for one post's generated card. */
+export function articleOgImageMeta(section: ArticleSection, slug: string) {
+  const kind = section.path === "/news" ? "news" : "blog";
+  return {
+    url: `${section.path}/${slug}/opengraph-image?${OG_IMAGE_VERSION[section.path]}`,
+    type: "image/png",
+    ...OG_IMAGE_SIZE,
+    alt: `${SITE_NAME} ${kind} article`,
+  };
+}
 
 // lucide "Zap" — the same mark as the header logo.
 const ZAP_PATH =

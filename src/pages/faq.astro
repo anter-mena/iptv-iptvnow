@@ -1,0 +1,13 @@
+---
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import FaqPage, { FAQS, metadata } from "@/components/pages/faq";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
+---
+
+<BaseLayout metadata={metadata}>
+  <FaqPage>
+    <Fragment slot="accordion">
+      <FaqAccordion client:visible items={FAQS} />
+    </Fragment>
+  </FaqPage>
+</BaseLayout>

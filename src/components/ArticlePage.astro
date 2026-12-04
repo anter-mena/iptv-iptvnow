@@ -1,0 +1,56 @@
+---
+/** A blog post or news item page (shared by src/pages/blog/[slug].astro and src/pages/news/[slug].astro). */
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { Article } from "@/components/blog/article";
+import { TableOfContents } from "@/components/blog/table-of-contents";
+import type { ArticleSection, Post } from "@/lib/content";
+import { articleOgImageMeta } from "@/lib/og";
+import { buildMetadata } from "@/lib/seo";
+import { extractToc } from "@/lib/toc";
+
+interface Props {
+  post: Post;
+  section: ArticleSection;
+}
+
+const { post, section } = Astro.props;
+const { meta } = post;
+
+const base = buildMetadata({
+  title: meta.title,
+  description: meta.description,
+  path: `${section.path}/${meta.slug}`,
+  keywords: meta.keywords.length > 0 ? meta.keywords : undefined,
+  // Share this post's own opengraph-image, not the site-wide default.
+  defaultImage: false,
+});
+
+// The post's own social image (src/pages/<section>/[slug]/opengraph-image.ts).
+const ogImage = articleOgImageMeta(section, meta.slug);
+
+const metadata = {
+  ...base,
+  openGraph: {
+    ...base.openGraph,
+    images: [ogImage],
+    type: "article" as const,
+    publishedTime: meta.date,
+    modifiedTime: meta.updated,
+    authors: [meta.author],
+  },
+  twitter: { ...base.twitter, images: [ogImage] },
+};
+
+const toc = extractToc(post.content);
+---
+
+<BaseLayout metadata={metadata}>
+  <Article post={post} section={section}>
+    <Fragment slot="tocMobile">
+      <TableOfContents client:idle items={toc} variant="mobile" />
+    </Fragment>
+    <Fragment slot="tocSidebar">
+      <TableOfContents client:idle items={toc} variant="sidebar" />
+    </Fragment>
+  </Article>
+</BaseLayout>

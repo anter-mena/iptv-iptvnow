@@ -1,0 +1,46 @@
+---
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import NotFound from "@/components/pages/not-found";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import type { Metadata } from "@/lib/metadata";
+
+// What Next.js rendered for its not-found page: the root layout's own metadata,
+// with the root opengraph-image file (and its .alt.txt, trailing newline
+// included) as the social image, plus noindex.
+const title = "IPTV NOW | Premium IPTV Streaming in Canada";
+const description =
+  "Stream 25,000+ live channels and 120,000+ movies and shows on any device. Canadian IPTV with 24/7 support and a free trial.";
+
+const metadata: Metadata = {
+  robots: "noindex",
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    siteName: "IPTV NOW",
+    locale: "en_CA",
+    images: [
+      {
+        url: "/opengraph-image.png?opengraph-image.0h2_wcn6djzv3.png",
+        type: "image/png",
+        width: 1200,
+        height: 630,
+        alt: "IPTV Now — Premium IPTV streaming in Canada\n",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [DEFAULT_OG_IMAGE?.url ?? "/opengraph-image.png"],
+  },
+};
+---
+
+<BaseLayout metadata={metadata}>
+  {/* load: the Go Back button works as soon as the page shows. */}
+  <NotFound client:load />
+</BaseLayout>

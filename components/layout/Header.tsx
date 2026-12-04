@@ -1,9 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Image from "@/components/compat/image"
+import Link from "@/components/compat/link"
 import {
   Apple,
   ChevronRight,
@@ -105,12 +104,12 @@ const DIRECT_LINKS = [
   { label: "Contact", href: "/contact" },
 ]
 
-export function Header() {
+/** `pathname` is the current page path, passed in by the layout (it was next/navigation's usePathname()). */
+export function Header({ pathname }: { pathname: string }) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isInstallationOpen, setIsInstallationOpen] = useState(false)
   const [isAssetsOpen, setIsAssetsOpen] = useState(false)
-  const pathname = usePathname()
   const isOverHero = pathname === "/" && !isScrolled
 
   useEffect(() => {
@@ -197,8 +196,7 @@ export function Header() {
                   {INSTALL_GUIDES.map((guide) => (
                     <li key={guide.label}>
                       {/* render, not href — Base UI then builds the link from
-                          next/link, so navigation is client-side and prefetched
-                          rather than a full document request. */}
+                          the shared Link component, like every other link. */}
                       <NavigationMenuLink
                         render={<Link href={guide.href} />}
                         className="flex-col items-start gap-1 p-3"

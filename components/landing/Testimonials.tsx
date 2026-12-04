@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Image from "next/image"
+import Image from "@/components/compat/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 // Screenshots live in public/assets/reviews as 1.png through 10.png, all

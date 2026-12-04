@@ -1,0 +1,66 @@
+---
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { InstallationAndroid } from "@/components/installation/installation-android";
+import { InstallationAndroidTv } from "@/components/installation/installation-android-tv";
+import { InstallationApple } from "@/components/installation/installation-apple";
+import { InstallationBuzzTv } from "@/components/installation/installation-buzztv";
+import { InstallationContent } from "@/components/installation/installation-content";
+import { InstallationDeviceSelection } from "@/components/installation/installation-device-selection";
+import { InstallationFirestick } from "@/components/installation/installation-firestick";
+import { InstallationFormuler } from "@/components/installation/installation-formuler";
+import { InstallationHero } from "@/components/installation/installation-hero";
+import { InstallationMag } from "@/components/installation/installation-mag";
+import { InstallationPc } from "@/components/installation/installation-pc";
+import { InstallationRoku } from "@/components/installation/installation-roku";
+import { InstallationSmartTv } from "@/components/installation/installation-smart-tv";
+import { JsonLd } from "@/components/seo/json-ld";
+import { DEVICE_GUIDES, GUIDES_PATH, deviceGuideHref, type DeviceGuide } from "@/lib/installation-guides";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+
+// One page per guide in lib/installation-guides.ts; any other slug is a 404.
+export function getStaticPaths() {
+  return DEVICE_GUIDES.map((guide) => ({ params: { device: guide.slug }, props: { guide } }));
+}
+
+const { guide } = Astro.props as { guide: DeviceGuide };
+
+const metadata = buildMetadata({
+  title: guide.title,
+  description: guide.description,
+  path: deviceGuideHref(guide.slug),
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="animate-fade-up">
+    <JsonLd
+      data={[
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Installation Guides", path: GUIDES_PATH },
+          { name: guide.name, path: deviceGuideHref(guide.slug) },
+        ]),
+      ]}
+    />
+    <InstallationHero
+      eyebrow={`${guide.name} Guide`}
+      title={guide.heading}
+      description={guide.description}
+      ctaLabel="Other Devices"
+    />
+    {/* Each guide is its own island (screenshots zoom on click), keyed by the slugs in lib/installation-guides.ts. */}
+    <InstallationContent>
+      {guide.slug === "fire-tv" && <InstallationFirestick client:visible />}
+      {guide.slug === "android-tv" && <InstallationAndroidTv client:visible />}
+      {guide.slug === "formuler" && <InstallationFormuler client:visible />}
+      {guide.slug === "smart-tv" && <InstallationSmartTv client:visible />}
+      {guide.slug === "roku" && <InstallationRoku client:visible />}
+      {guide.slug === "apple" && <InstallationApple client:visible />}
+      {guide.slug === "windows" && <InstallationPc client:visible />}
+      {guide.slug === "android-phone" && <InstallationAndroid client:visible />}
+      {guide.slug === "buzztv" && <InstallationBuzzTv client:visible />}
+      {guide.slug === "mag" && <InstallationMag client:visible />}
+    </InstallationContent>
+    <InstallationDeviceSelection selectedId={guide.slug} />
+  </div>
+</BaseLayout>

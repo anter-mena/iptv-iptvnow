@@ -1,7 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import Link from "next/link"
+import Link from "@/components/compat/link"
 import { Cookie } from "lucide-react"
 
 const STORAGE_KEY = "iptvnow.cookie-consent"

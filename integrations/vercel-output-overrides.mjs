@@ -1,0 +1,77 @@
+// @ts-check
+/**
+ * Response details the Next.js site sent that a static file alone cannot
+ * express, added to the Vercel build output (.vercel/output/config.json)
+ * after @astrojs/vercel has written it:
+ *
+ * - Content-Type for files whose type can't be read from the extension:
+ *   the post social cards are served at extensionless …/opengraph-image URLs.
+ * - The exact Content-Type the Next.js routes returned for the feeds,
+ *   sitemaps and robots.txt.
+ * - The feeds' Cache-Control (lib/rss.ts sets it on the Response, which a
+ *   prerendered file can't carry).
+ *
+ * Must be listed after the Vercel adapter in astro.config.mjs.
+ */
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const FEED_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600";
+
+/** @param {string} dir @returns {string[]} */
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+/** @returns {import("astro").AstroIntegration} */
+export default function vercelOutputOverrides() {
+  return {
+    name: "vercel-output-overrides",
+    hooks: {
+      // `dir` is the static output (dist/client). The adapter has already
+      // written config.json; it copies `dir` to .vercel/output/static after this.
+      "astro:build:done": ({ dir, logger }) => {
+        const configPath = fileURLToPath(new URL("../.vercel/output/config.json", import.meta.url));
+        const staticDir = fileURLToPath(dir);
+        if (!existsSync(configPath)) {
+          logger.warn("No .vercel/output/config.json — skipped.");
+          return;
+        }
+
+        const config = JSON.parse(readFileSync(configPath, "utf8"));
+        /** @type {Record<string, { contentType: string }>} */
+        const overrides = { ...config.overrides };
+        /** @type {{ src: string, headers: Record<string, string>, continue: true }[]} */
+        const headerRoutes = [];
+
+        for (const file of walk(staticDir)) {
+          const path = relative(staticDir, file).split(sep).join("/");
+          let contentType;
+
+          if (/^(blog|news)\/[^/]+\/opengraph-image$/.test(path)) contentType = "image/png";
+          else if (/^(blog|news)\/feed\.xml$/.test(path)) {
+            contentType = "application/rss+xml; charset=utf-8";
+            headerRoutes.push({
+              src: `^/${path.replace(/\./g, "\\.")}$`,
+              headers: { "Cache-Control": FEED_CACHE_CONTROL },
+              continue: true,
+            });
+          } else if (/^sitemap(\.xml|\/[^/]+\.xml)$/.test(path)) contentType = "application/xml";
+          else if (path === "robots.txt") contentType = "text/plain; charset=utf-8"; // as production served it
+
+          if (contentType) overrides[path] = { contentType };
+        }
+
+        // Header routes go first, before Vercel's filesystem handler serves the file.
+        config.routes = [...headerRoutes, ...(config.routes ?? [])];
+        config.overrides = overrides;
+        writeFileSync(configPath, JSON.stringify(config, null, "\t"));
+        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes.`);
+      },
+    },
+  };
+}

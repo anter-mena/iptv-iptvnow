@@ -1,8 +1,8 @@
-import Link from "next/link"
+import Link from "@/components/compat/link"
 
-import { FaqAccordion } from "@/components/ui/faq-accordion"
+import type { ReactNode } from "react"
 
-const FAQS = [
+export const FAQS = [
   {
     question: "Can I use my subscription on multiple devices at once?",
     answer:
@@ -35,7 +35,8 @@ const FAQS = [
   },
 ]
 
-export function FAQ() {
+/** `accordion` is the FaqAccordion island (FAQS), passed in from src/pages/index.astro. */
+export function FAQ({ accordion }: { accordion?: ReactNode }) {
   return (
     <section id="faq">
       <div className="px-6 py-16 text-center lg:px-8">
@@ -49,7 +50,7 @@ export function FAQ() {
       </div>
 
       <div className="border-t px-6 py-20 lg:px-8">
-        <FaqAccordion items={FAQS} className="mx-auto max-w-3xl" />
+        {accordion}
 
         <div className="mt-16 text-center">
           <p className="text-sm font-semibold">Still have questions?</p>

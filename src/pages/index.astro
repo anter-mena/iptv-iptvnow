@@ -1,0 +1,62 @@
+---
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { FAQ, FAQS } from "@/components/landing/FAQ";
+import { FeaturesGrid } from "@/components/landing/FeaturesGrid";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Pricing } from "@/components/landing/Pricing";
+import { Testimonials } from "@/components/landing/Testimonials";
+import { TopTen } from "@/components/landing/TopTen";
+import { TrustedBy } from "@/components/landing/TrustedBy";
+import { JsonLd } from "@/components/seo/json-ld";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
+import { CURRENCIES, priceRange } from "@/lib/pricing";
+import { BASE_URL, SITE_NAME, buildMetadata } from "@/lib/seo";
+
+const metadata = buildMetadata({
+  title: "Premium IPTV Streaming in Canada",
+  description:
+    "Stream 25,000+ live channels and 120,000+ movies and shows on Fire TV, Android, Smart TV, Apple and more. Canadian IPTV with 24/7 support.",
+  path: "/",
+});
+
+// One price range per currency, matching the prices shown in the pricing section.
+const productJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: `${SITE_NAME} Subscription`,
+  description:
+    "IPTV subscription with live TV channels, sports, movies and series in HD and 4K, for 1 to 4 devices.",
+  brand: { "@type": "Brand", name: SITE_NAME },
+  offers: CURRENCIES.map((currency) => {
+    const { low, high, count } = priceRange(currency);
+    return {
+      "@type": "AggregateOffer",
+      url: `${BASE_URL}/#pricing`,
+      priceCurrency: currency,
+      lowPrice: low,
+      highPrice: high,
+      offerCount: count,
+      availability: "https://schema.org/InStock",
+    };
+  }),
+};
+---
+
+<BaseLayout metadata={metadata} preloadImages={["/BG.jpg"]}>
+  <JsonLd data={[productJsonLd]} />
+  <Hero />
+  <TrustedBy />
+  <FeaturesGrid />
+  <HowItWorks />
+  <TopTen client:visible />
+  {/* idle, not visible: a remembered currency must apply before the section is seen. */}
+  <Pricing client:idle />
+  {/* idle: the cards are laid out from a measurement taken on mount. */}
+  <Testimonials client:idle />
+  <FAQ>
+    <Fragment slot="accordion">
+      <FaqAccordion client:visible items={FAQS} className="mx-auto max-w-3xl" />
+    </Fragment>
+  </FAQ>
+</BaseLayout>

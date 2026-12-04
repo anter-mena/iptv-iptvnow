@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
+import Image from "@/components/compat/image"
 import { X, ZoomIn } from "lucide-react"
 import { createPortal } from "react-dom"
 

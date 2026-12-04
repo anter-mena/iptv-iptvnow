@@ -1,0 +1,14 @@
+---
+import ArticlePage from "@/src/components/ArticlePage.astro";
+import type { Post } from "@/lib/content";
+import { NEWS_SECTION, getAllNews, getNews } from "@/lib/news";
+
+// Only news items that exist at build time get a page; anything else is a 404.
+export function getStaticPaths() {
+  return getAllNews().map((item) => ({ params: { slug: item.slug } }));
+}
+
+const item = getNews(Astro.params.slug) as Post;
+---
+
+<ArticlePage post={item} section={NEWS_SECTION} />

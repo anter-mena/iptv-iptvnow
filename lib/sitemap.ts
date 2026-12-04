@@ -1,14 +1,21 @@
-import type { MetadataRoute } from "next";
-
 import { getAllPosts } from "@/lib/blog";
 import { getAllNews } from "@/lib/news";
 import { DEVICE_GUIDES, GUIDES_PATH, deviceGuideHref } from "@/lib/installation-guides";
 import { BASE_URL } from "@/lib/seo";
 
-// Each section is served at /sitemap/<section>.xml and listed by the index at /sitemap.xml
+// Each section is served at /sitemap/<section>.xml (src/pages/sitemap/[section].ts)
+// and listed by the index at /sitemap.xml (src/pages/sitemap.xml.ts)
 export const sitemapSections = ["pages", "blog", "news"] as const;
 
 export type SitemapSection = (typeof sitemapSections)[number];
+
+/** One <url> entry — the same fields as Next.js's MetadataRoute.Sitemap. */
+export type SitemapEntry = {
+  url: string;
+  lastModified?: string | Date;
+  changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+  priority?: number;
+};
 
 // Last real content change of each page, taken from git history. Update a date
 // only when that page's visible content changes — not for design, metadata or
@@ -37,7 +44,7 @@ export function isSitemapSection(value: string): value is SitemapSection {
   return (sitemapSections as readonly string[]).includes(value);
 }
 
-export function getSitemapEntries(section: SitemapSection): MetadataRoute.Sitemap {
+export function getSitemapEntries(section: SitemapSection): SitemapEntry[] {
   if (section === "blog") {
     const posts = getAllPosts();
 
@@ -122,9 +129,9 @@ export function getSitemapEntries(section: SitemapSection): MetadataRoute.Sitema
   ];
 }
 
-// Same markup Next.js generates for a built-in app/sitemap.ts, which can't be
-// used here because it would take over /sitemap.xml from the index.
-export function toUrlsetXml(entries: MetadataRoute.Sitemap): string {
+// Same markup Next.js generated for a built-in app/sitemap.ts, so the output is
+// byte-identical to what the site served before the move to Astro.
+export function toUrlsetXml(entries: SitemapEntry[]): string {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 

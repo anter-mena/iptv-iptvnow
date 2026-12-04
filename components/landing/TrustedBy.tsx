@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import Link from "next/link"
+import Link from "@/components/compat/link"
 import { ArrowRight } from "lucide-react"
 
 import { Marquee } from "@/components/ui/marquee"

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/compat/link";
 import { ArrowUpRight, Newspaper } from "lucide-react";
 
 import { formatDate, type ArticleSection, type PostMeta } from "@/lib/content";
@@ -53,7 +53,6 @@ export function PostGrid({
             >
               <div className="relative aspect-16/9 overflow-hidden border-b bg-muted">
                 {post.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={post.image}
                     alt=""

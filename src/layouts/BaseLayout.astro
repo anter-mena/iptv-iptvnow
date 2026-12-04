@@ -1,0 +1,136 @@
+---
+/**
+ * Root layout — every page renders inside it (it was app/layout.tsx on Next.js).
+ * Head tags, fonts, site-wide JSON-LD, the page frame, analytics.
+ */
+import "../styles/fonts.css";
+import "../styles/globals.css";
+
+import geistLatin from "../fonts/geist-latin.woff2?url";
+import geistMonoLatin from "../fonts/geist-mono-latin.woff2?url";
+import antonLatin from "../fonts/anton-latin.woff2?url";
+import rightGrotesk from "../fonts/RightGrotesk-TightMedium.otf?url";
+
+import { CTA } from "@/components/layout/CTA";
+import { CookieBanner } from "@/components/layout/CookieBanner";
+import { FloatingButton } from "@/components/layout/FloatingButton";
+import { Footer, GRID_PROPS } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { JsonLd } from "@/components/seo/json-ld";
+import { FlickeringGrid } from "@/components/ui/flickering-grid";
+import { renderMetadata, type Metadata } from "@/lib/metadata";
+import { BASE_URL, LOGO_URL, SITE_NAME } from "@/lib/seo";
+
+interface Props {
+  metadata: Metadata;
+  /** Images rendered with `priority` on this page, preloaded as Next.js did. */
+  preloadImages?: string[];
+}
+
+const { metadata, preloadImages = [] } = Astro.props;
+
+// Site-wide identity for search engines: who publishes the site and its name.
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${BASE_URL}/#organization`,
+      name: SITE_NAME,
+      url: BASE_URL,
+      logo: LOGO_URL,
+      description:
+        "Canadian IPTV service streaming live TV, sports, movies and series on Fire TV, Android, Smart TV, Apple devices and more.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${BASE_URL}/#website`,
+      name: SITE_NAME,
+      url: BASE_URL,
+      inLanguage: "en-CA",
+      publisher: { "@id": `${BASE_URL}/#organization` },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html
+  lang="en"
+  class="font-geist-sans-variable font-geist-mono-variable font-anton-variable font-right-grotesk-variable dark h-full antialiased"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* The same four font files next/font preloaded. */}
+    <link rel="preload" href={geistMonoLatin} as="font" crossorigin="" type="font/woff2" />
+    <link rel="preload" href={antonLatin} as="font" crossorigin="" type="font/woff2" />
+    <link rel="preload" href={rightGrotesk} as="font" crossorigin="" type="font/otf" />
+    <link rel="preload" href={geistLatin} as="font" crossorigin="" type="font/woff2" />
+    {/* The header logo is a priority image on every page. */}
+    <link rel="preload" as="image" href="/logo-footer.svg" />
+    {preloadImages.map((href) => <link rel="preload" as="image" href={href} />)}
+    <link rel="preload" href="https://www.googletagmanager.com/gtag/js?id=G-P066N3XSSX" as="script" />
+    <meta name="theme-color" content="#010101" />
+    <meta name="color-scheme" content="dark" />
+    <Fragment set:html={renderMetadata(metadata, BASE_URL)} />
+    {/* The first icon link is the one Next.js generated from app/favicon.ico (query = its build hash), kept as-is. */}
+    <link rel="icon" href="/favicon.ico?favicon.0owb26sbv7p1v.ico" sizes="256x256" type="image/x-icon" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.png" sizes="512x512" type="image/png" />
+  </head>
+  <body class="min-h-full flex flex-col">
+    <JsonLd data={[siteJsonLd]} />
+    <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-0 sm:border-x sm:px-6">
+      <div class="flex flex-1 flex-col border-x">
+        <Header client:load pathname={Astro.url.pathname} />
+        <main class="flex-1"><slot /></main>
+        <CTA />
+        <Footer>
+          <Fragment slot="ambientGrid">
+            <FlickeringGrid
+              client:idle
+              {...GRID_PROPS}
+              color="rgb(120, 120, 120)"
+              maxOpacity={0.35}
+              className="absolute inset-0"
+            />
+          </Fragment>
+          <Fragment slot="wordmarkGrid">
+            <FlickeringGrid
+              client:idle
+              {...GRID_PROPS}
+              color="rgb(233, 31, 42)"
+              minOpacity={0.55}
+              maxOpacity={1}
+              className="absolute inset-0"
+            />
+          </Fragment>
+        </Footer>
+      </div>
+    </div>
+
+    <FloatingButton client:idle />
+    <CookieBanner client:load />
+
+    {/* Google Analytics */}
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-P066N3XSSX"></script>
+    <script is:inline id="google-analytics">
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-P066N3XSSX');
+    </script>
+
+    {/* Microsoft Clarity */}
+    <script is:inline id="microsoft-clarity">
+      (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "yg5zq3fl63");
+    </script>
+  </body>
+</html>

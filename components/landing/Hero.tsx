@@ -1,5 +1,5 @@
-import Image from "next/image"
-import Link from "next/link"
+import Image from "@/components/compat/image"
+import Link from "@/components/compat/link"
 import { Layers } from "lucide-react"
 
 export function Hero() {

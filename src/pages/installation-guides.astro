@@ -1,0 +1,14 @@
+---
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { InstallationHashRedirect } from "@/components/installation/installation-hash-redirect";
+import InstallationGuidesPage, { metadata } from "@/components/pages/installation-guides";
+---
+
+<BaseLayout metadata={metadata}>
+  <InstallationGuidesPage>
+    <Fragment slot="hashRedirect">
+      {/* load: old #hash links are forwarded as soon as possible. */}
+      <InstallationHashRedirect client:load />
+    </Fragment>
+  </InstallationGuidesPage>
+</BaseLayout>

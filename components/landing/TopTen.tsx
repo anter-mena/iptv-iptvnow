@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import Image from "@/components/compat/image"
 import { useEffect, useRef, useState } from "react"
 
 // Named topTenData, not topTen: Windows resolves paths case-insensitively, so
