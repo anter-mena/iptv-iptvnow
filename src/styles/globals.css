@@ -481,8 +481,8 @@
 .blog-prose :is(h2, h3, h4) {
   font-weight: 600;
   letter-spacing: -0.02em;
-  /* Clears the sticky header when the table of contents jumps to a heading. */
-  scroll-margin-top: 6rem;
+  /* Clears the sticky header (57px) when the table of contents jumps to a heading. */
+  scroll-margin-top: 4rem;
 }
 
 .blog-prose a {

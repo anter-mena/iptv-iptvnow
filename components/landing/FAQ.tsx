@@ -26,7 +26,7 @@ export const FAQS = [
   {
     question: "Is there a free trial available before I buy?",
     answer:
-      "Yes — we offer a free 24-hour trial so you can test the service on your devices before committing. Visit our Free Trial page or contact us on WhatsApp to get yours activated instantly.",
+      "Yes — we offer a free 24-hour trial so you can test the service on your devices before committing. Contact us on WhatsApp to get yours activated instantly.",
   },
   {
     question: "Do plans include Canadian channels and sports?",

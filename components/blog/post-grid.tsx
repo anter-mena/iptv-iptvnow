@@ -44,7 +44,7 @@ export function PostGrid({
 
   return (
     <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <ul className="mx-auto grid max-w-6xl gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mx-auto grid max-w-6xl gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {posts.map((post) => (
           <li key={post.slug}>
             <Link

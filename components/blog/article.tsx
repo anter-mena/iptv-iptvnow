@@ -174,7 +174,7 @@ export function Article({
             </div>
           </article>
 
-          <aside className="sticky top-28 hidden self-start lg:block">
+          <aside className="sticky top-19 hidden self-start lg:block">
             {tocSidebar}
           </aside>
         </div>

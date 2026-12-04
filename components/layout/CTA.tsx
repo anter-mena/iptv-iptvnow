@@ -1,6 +1,7 @@
 import Link from "@/components/compat/link"
 
 import { Ripple } from "@/components/ui/ripple"
+import { FREE_TRIAL_WHATSAPP_HREF } from "@/lib/whatsapp"
 
 export function CTA() {
   return (
@@ -17,7 +18,9 @@ export function CTA() {
 
           <div className="absolute bottom-8 flex flex-col items-center justify-center gap-2">
             <Link
-              href="/#pricing"
+              href={FREE_TRIAL_WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex h-10 w-fit items-center justify-center rounded-full bg-white px-4 text-sm font-semibold text-black shadow-md"
             >
               Start Your Free 24-Hour Trial

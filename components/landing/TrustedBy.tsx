@@ -3,6 +3,7 @@ import Link from "@/components/compat/link"
 import { ArrowRight } from "lucide-react"
 
 import { Marquee } from "@/components/ui/marquee"
+import { FREE_TRIAL_WHATSAPP_HREF } from "@/lib/whatsapp"
 
 /**
  * Logos come from Simple Icons where it still carries the mark, and from
@@ -91,7 +92,9 @@ export function TrustedBy() {
               // would make every logo react whenever the row is hovered.
               <Link
                 key={brand.name}
-                href="/#pricing"
+                href={FREE_TRIAL_WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`group/logo relative flex h-16 shrink-0 flex-col items-center justify-center ${LOGO_WIDTH}`}
               >
                 <span

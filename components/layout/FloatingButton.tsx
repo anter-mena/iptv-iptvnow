@@ -1,9 +1,4 @@
-"use client"
-
-import * as React from "react"
-import { MessageCircle, X } from "lucide-react"
-
-import { cn } from "@/lib/utils"
+import { CONTACT_WHATSAPP_HREF } from "@/lib/whatsapp"
 
 // Brand glyphs are not included in lucide-react, so WhatsApp is inlined.
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -18,138 +13,31 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
-// WhatsApp green stays literal as a recognition cue. Everything else runs on
-// the project's tokens.
-const CHANNELS = [
-  {
-    name: "WhatsApp",
-    tagline: "Fastest response",
-    href: "https://wa.me/212787736166?text=Hello!%20I%20am%20interested%20in%20starting%20a%20*Free%20Trial*%20for%20*IPTV%20NOW*.",
-    color: "#25D366",
-    Icon: WhatsAppIcon,
-    nudge: "",
-  },
-]
-
+/**
+ * Bottom-right WhatsApp button: one click opens the chat in a new tab. Plain
+ * HTML and CSS — it slides in 1.5s after load with a CSS animation, so it
+ * needs no client JavaScript.
+ */
 export function FloatingButton() {
-  const [isOpen, setIsOpen] = React.useState(false)
-  const [isVisible, setIsVisible] = React.useState(false)
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 1500)
-    return () => clearTimeout(timer)
-  }, [])
-
   return (
-    <div
-      className={cn(
-        "pointer-events-none fixed right-6 bottom-6 z-50 flex flex-col items-end gap-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        isVisible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"
-      )}
-    >
-      <div
-        role="dialog"
-        aria-label="Support options"
-        className={cn(
-          "mb-2 w-[250px] origin-bottom-right rounded-2xl border bg-card/90 p-4 shadow-[0_20px_40px_-15px_rgb(0_0_0/0.3)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-500",
-          isOpen
-            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-            : "pointer-events-none translate-y-8 scale-90 opacity-0"
-        )}
+    // Entrance on the wrapper, so its delay does not also delay the hover
+    // transitions on the link.
+    <div className="pointer-events-none fixed right-6 bottom-6 z-50 animate-in delay-1500 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in-0 fill-mode-both slide-in-from-bottom-16">
+      <a
+        href={CONTACT_WHATSAPP_HREF}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with us on WhatsApp"
+        data-floating-whatsapp=""
+        className="group pointer-events-auto relative flex size-15 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_30px_rgb(0_0_0/0.2)] transition-all duration-500 hover:scale-105 active:scale-95"
       >
-        <div className="mb-3.5 px-1">
-          <p className="mb-1 text-[8.5px] font-black tracking-[0.2em] text-muted-foreground uppercase">
-            Support Options
-          </p>
-          <h3 className="text-[12px] leading-snug font-bold">
-            Chat with our team on WhatsApp
-          </h3>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          {CHANNELS.map((channel) => (
-            <a
-              key={channel.name}
-              href={channel.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              // Brand tints are per-channel, so they are set inline rather than
-              // as classes — Tailwind cannot generate a class from a runtime
-              // value.
-              style={
-                {
-                  "--brand": channel.color,
-                } as React.CSSProperties
-              }
-              className="group relative flex w-full items-center justify-between overflow-hidden rounded-xl border border-border/40 bg-background/50 p-2.5 transition-all duration-300 hover:scale-[1.02] hover:border-(--brand)/30 hover:bg-background hover:shadow-lg"
-            >
-              <div className="relative flex items-center gap-2.5">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--brand)/10 shadow-sm transition-all duration-300 group-hover:bg-(--brand)">
-                  <channel.Icon
-                    className={cn(
-                      "size-[18px] text-(--brand) transition-colors duration-300 group-hover:text-white",
-                      channel.nudge
-                    )}
-                  />
-                </div>
-
-                <div className="flex flex-col items-start">
-                  <span className="text-[13px] font-bold">{channel.name}</span>
-                  <span className="text-[10px] font-medium tracking-tight text-muted-foreground/80">
-                    {channel.tagline}
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative flex size-6 translate-x-2 items-center justify-center rounded-md bg-(--brand)/10 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-(--brand)"
-                  aria-hidden
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        aria-label="Toggle support options"
-        className={cn(
-          "group pointer-events-auto relative flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_30px_rgb(0_0_0/0.2)] transition-all duration-500 hover:scale-105 active:scale-95",
-          isOpen && "rotate-90"
-        )}
-      >
-        {/* Attention pulse, suppressed once the panel is open — it has done its
-            job by then and would only compete with the content. */}
-        {!isOpen && (
-          <span
-            aria-hidden
-            className="absolute inset-0 animate-ping rounded-full bg-primary opacity-20 duration-1000 motion-reduce:animate-none"
-          />
-        )}
-
-        {isOpen ? (
-          <X className="relative size-5 drop-shadow-md" aria-hidden />
-        ) : (
-          <MessageCircle
-            className="relative size-5 drop-shadow-md transition-transform duration-500 group-hover:scale-110"
-            aria-hidden
-          />
-        )}
-      </button>
+        {/* Attention pulse. */}
+        <span
+          aria-hidden
+          className="absolute inset-0 animate-ping rounded-full bg-primary opacity-20 duration-1000 motion-reduce:animate-none"
+        />
+        <WhatsAppIcon className="relative size-[25px] drop-shadow-md transition-transform duration-500 group-hover:scale-110" />
+      </a>
     </div>
   )
 }

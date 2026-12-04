@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "@/components/compat/image"
 import Link from "@/components/compat/link"
 import {
@@ -29,6 +29,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
 import { cn } from "@/lib/utils"
+import { FREE_TRIAL_WHATSAPP_HREF } from "@/lib/whatsapp"
 
 // Each device guide has its own page under /installation-guides.
 const GUIDES_ROUTE = "/installation-guides"
@@ -106,19 +107,139 @@ const DIRECT_LINKS = [
 
 /** `pathname` is the current page path, passed in by the layout (it was next/navigation's usePathname()). */
 export function Header({ pathname }: { pathname: string }) {
-  const [isScrolled, setIsScrolled] = useState(false)
+  // "top": the header is in the page flow and scrolls away with it like any
+  // section. "pinned": it is stuck to the top edge (shown after scrolling up).
+  const [mode, setMode] = useState<"top" | "pinned">("top")
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isInstallationOpen, setIsInstallationOpen] = useState(false)
   const [isAssetsOpen, setIsAssetsOpen] = useState(false)
-  const isOverHero = pathname === "/" && !isScrolled
+  // Which desktop dropdown is open (null when none), from the NavigationMenu.
+  const [openDropdown, setOpenDropdown] = useState<unknown>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  // Show the header pinned at the top edge (set by the scroll effect).
+  const revealRef = useRef<(animate?: boolean) => void>(() => {})
+  const revealOnFocusRef = useRef<() => void>(() => {})
+  const isOverHero = pathname === "/" && mode === "top"
+  // The header never hides while one of its menus is open.
+  const isLocked = isMobileMenuOpen || openDropdown != null
+  const isLockedRef = useRef(isLocked)
 
+  // Scroll behaviour. Position and offset are written straight to the element
+  // (data-mode + translate), so switching between in-flow and pinned happens
+  // in the same frame as the offset that hides the switch; React state only
+  // follows for the colours. One passive listener, batched per frame.
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 8)
+    const header = headerRef.current
+    if (!header) return
+    // Upward movement smaller than this is ignored, so jitter can't flicker it.
+    const THRESHOLD = 8
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let pinned = false
+    let offset = 0 // translateY while pinned: 0 shown … -height hidden
+    let lastY = window.scrollY
+    let upFrom = lastY // where the current upward movement started
+    let frame = 0
 
-    onScroll()
+    const currentOffset = () => {
+      // Mid-slide, read where the animation has got to.
+      const value = getComputedStyle(header).translate.split(" ")[1]
+      return value ? parseFloat(value) : 0
+    }
+    const setOffset = (value: number) => {
+      offset = value
+      header.style.translate = value ? `0 ${value}px` : ""
+    }
+    const unpin = () => {
+      header.getAnimations().forEach((animation) => animation.cancel())
+      pinned = false
+      setOffset(0)
+      header.dataset.mode = "top"
+      setMode("top")
+    }
+    // Pin the header and slide it from where it is now down to the top edge.
+    // Without `animate` it appears at once.
+    const reveal = (animate = true) => {
+      const y = window.scrollY
+      if (y <= 0) return
+      const height = header.offsetHeight
+      let from: number
+      if (pinned) {
+        from = header.getAnimations().length ? currentOffset() : offset
+        header.getAnimations().forEach((animation) => animation.cancel())
+      } else {
+        // Start exactly where the in-flow header is now, so nothing jumps.
+        from = -Math.min(y, height)
+        pinned = true
+        header.dataset.mode = "pinned"
+        setMode("pinned")
+      }
+      setOffset(0)
+      if (animate && from < 0 && !reducedMotion.matches) {
+        header.animate([{ translate: `0 ${from}px` }, { translate: "0 0" }], {
+          duration: 300,
+          easing: "ease-out",
+        })
+      }
+    }
+    revealRef.current = reveal
+    // Keyboard focus entering the header. When it is (partly) out of view the
+    // browser has already scrolled to bring it in; put the reader back where
+    // they were and pin the header there instead. It appears at once, so the
+    // browser sees it on screen and doesn't scroll again.
+    revealOnFocusRef.current = () => {
+      if (lastY > 0 && window.scrollY !== lastY) window.scrollTo(0, lastY)
+      reveal(false)
+    }
+
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const delta = y - lastY
+      lastY = y
+      if (delta > 0) upFrom = y
+
+      if (y <= 0) {
+        if (pinned) unpin()
+        upFrom = y
+        return
+      }
+      if (isLockedRef.current) {
+        if (!pinned || offset < 0) reveal()
+        return
+      }
+      if (delta < 0 && upFrom - y >= THRESHOLD) {
+        if (!pinned || offset < 0) reveal()
+        return
+      }
+      if (delta > 0 && pinned) {
+        // Scrolling down while pinned: it scrolls off with the page, 1:1.
+        const start = header.getAnimations().length ? currentOffset() : offset
+        header.getAnimations().forEach((animation) => animation.cancel())
+        const height = header.offsetHeight
+        const next = Math.max(-height, start - delta)
+        // Once it is back at (or past) its in-flow spot, it becomes the
+        // in-flow header again — same position, so nothing jumps.
+        if (next <= -Math.min(y, height)) unpin()
+        else setOffset(next)
+      }
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    header.dataset.mode = "top"
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
+
+  // An open menu keeps the header in view.
+  useEffect(() => {
+    isLockedRef.current = isLocked
+    if (isLocked) revealRef.current()
+  }, [isLocked])
 
   useEffect(() => {
     setIsMobileMenuOpen(false)
@@ -145,25 +266,27 @@ export function Header({ pathname }: { pathname: string }) {
 
   return (
     <header
+      ref={headerRef}
+      // Keyboard focus entering the header brings it back into view.
+      onFocusCapture={() => revealOnFocusRef.current()}
       className={cn(
-        "sticky top-0 z-50 w-full border-b px-0 py-0 transition-colors md:border-b-0 md:bg-transparent md:px-6 md:py-4.5 md:backdrop-blur-none lg:px-18",
+        // In the page flow at the top; sticky (data-mode="pinned", set by the
+        // scroll effect) once revealed by scrolling up. Moved with translate
+        // only, so the page content never shifts.
+        "relative top-0 z-50 w-full border-b px-0 py-0 transition-[background-color,border-color,backdrop-filter] duration-300 ease-out data-[mode=pinned]:sticky motion-reduce:transition-none md:px-6 lg:px-18",
         isMobileMenuOpen
           ? "border-border bg-background/95 backdrop-blur-xl"
-          : isOverHero
-            ? "border-transparent bg-transparent backdrop-blur-none"
-            : "border-border bg-background/75 backdrop-blur-xl"
+          : // Clear at the top of the page; frosted glass while pinned.
+            "border-transparent bg-transparent backdrop-blur-none data-[mode=pinned]:border-border data-[mode=pinned]:bg-background/75 data-[mode=pinned]:backdrop-blur-xl"
       )}
     >
       <div
         className={cn(
-          "mx-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center rounded-none border border-transparent px-4 transition-all duration-300 ease-out md:rounded-xl md:px-0",
-          !isOverHero || isMobileMenuOpen
-            ? // Frosted glass: translucent card over a blurred, saturated
-              // backdrop, so what scrolls beneath stays faintly visible.
-              "max-w-[1088px] translate-y-0 md:max-w-[960px] md:translate-y-2 md:border-border md:bg-card/70 md:px-8 md:shadow-sm md:backdrop-blur-md md:backdrop-saturate-150"
-            : // At rest the hero artwork shows straight through, so the
-              // contents invert to white to stay legible on it.
-              "max-w-[1088px] translate-y-0 text-white"
+          // Always the full-width bar; the frosted background is on <header>.
+          "mx-auto grid h-14 w-full max-w-[1088px] grid-cols-[1fr_auto_1fr] items-center border border-transparent px-4 md:px-0",
+          // At rest the hero artwork shows straight through, so the contents
+          // invert to white to stay legible on it.
+          isOverHero && !isMobileMenuOpen && "text-white"
         )}
       >
         <Link
@@ -181,7 +304,10 @@ export function Header({ pathname }: { pathname: string }) {
           />
         </Link>
 
-        <NavigationMenu className="col-start-2 hidden justify-self-center md:flex">
+        <NavigationMenu
+          onValueChange={(value) => setOpenDropdown(value)}
+          className="col-start-2 hidden justify-self-center md:flex"
+        >
           <NavigationMenuList>
             <NavigationMenuItem value="guides">
               <NavigationMenuTrigger
@@ -262,7 +388,9 @@ export function Header({ pathname }: { pathname: string }) {
         </NavigationMenu>
 
         <Link
-          href="/#pricing"
+          href={FREE_TRIAL_WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
           className={cn(
             "col-start-3 hidden h-9 items-center justify-center justify-self-end rounded-full px-4 text-sm font-semibold transition-colors md:flex",
             !isOverHero
@@ -438,7 +566,9 @@ export function Header({ pathname }: { pathname: string }) {
 
           <div className="border-t pt-4">
             <Link
-              href="/#pricing"
+              href={FREE_TRIAL_WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex h-11 w-full items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >

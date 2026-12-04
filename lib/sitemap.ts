@@ -21,15 +21,15 @@ export type SitemapEntry = {
 // only when that page's visible content changes — not for design, metadata or
 // code-only changes — so search engines can keep trusting these dates.
 const pageLastModified = {
-  home: "2026-08-02",
-  aboutUs: "2026-08-02",
-  contact: "2026-08-02",
-  faq: "2026-10-18",
-  installationGuides: "2026-10-18",
-  legal: "2026-10-18",
+  home: "2026-12-04",
+  aboutUs: "2026-12-04",
+  contact: "2026-12-04",
+  faq: "2026-12-04",
+  installationGuides: "2026-12-04",
+  legal: "2026-12-04",
   // The listing pages' own date; a newer post moves them forward automatically.
-  blogHub: "2026-09-10",
-  newsHub: "2026-09-10",
+  blogHub: "2026-12-04",
+  newsHub: "2026-12-04",
 };
 
 function toDate(day: string): Date {

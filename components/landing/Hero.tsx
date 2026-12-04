@@ -2,12 +2,15 @@ import Image from "@/components/compat/image"
 import Link from "@/components/compat/link"
 import { Layers } from "lucide-react"
 
+import { FREE_TRIAL_WHATSAPP_HREF } from "@/lib/whatsapp"
+
 export function Hero() {
   return (
-    // -mt-23 cancels the header's own height (h-14 plus py-4.5 either side, so
-    // 92px) which pulls the artwork up behind it, letting the header sit
-    // transparent over the image. pt-23 puts the content back below it.
-    <section className="relative -mt-23 flex min-h-svh flex-col items-center justify-center overflow-hidden px-6 pt-23 pb-20 text-center">
+    // The negative top margin pulls the artwork up behind the header (57px:
+    // its h-14 row plus border) so the header sits transparent over the image;
+    // pt-23 keeps the content where it has always been. Phones keep their
+    // original -mt-23.
+    <section className="relative -mt-23 md:-mt-[57px] flex min-h-svh flex-col items-center justify-center overflow-hidden px-6 pt-23 pb-20 text-center">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         {/* priority, because this is the largest paint above the fold — left to
             lazy-load it would arrive after the text and pop in. */}
@@ -53,12 +56,22 @@ export function Hero() {
         Start streaming your series and movies now
       </p>
 
-      <div className="mt-12 flex items-center justify-center">
+      <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/#pricing"
+          href={FREE_TRIAL_WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
           className="liquid-glass flex h-11 items-center justify-center rounded-full px-7 text-sm font-semibold text-white"
         >
           Try for Free
+        </Link>
+        {/* Secondary: the same outline as the news pill above, so the glass
+            button stays the primary action. */}
+        <Link
+          href="/#pricing"
+          className="flex h-11 items-center justify-center rounded-full border border-white/25 px-7 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          View Prices
         </Link>
       </div>
     </section>

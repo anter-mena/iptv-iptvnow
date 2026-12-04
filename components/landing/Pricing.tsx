@@ -17,6 +17,7 @@ import {
   type DeviceCount,
 } from "@/lib/pricing"
 import { cn } from "@/lib/utils"
+import { WHATSAPP_NUMBER } from "@/lib/whatsapp"
 
 const FEATURES = [
   "4K Ultra HD Streaming Quality",
@@ -32,7 +33,6 @@ const FEATURES = [
 // The visitor's currency choice, remembered in localStorage. Held in memory too,
 // so the switch still works when storage is blocked (private mode, disabled cookies).
 const CURRENCY_STORAGE_KEY = "iptvnow-currency"
-const WHATSAPP_NUMBER = "212787736166"
 const currencyListeners = new Set<() => void>()
 let selectedCurrency: Currency | null = null
 
