@@ -10,6 +10,7 @@
  *   sitemaps and robots.txt.
  * - The feeds' Cache-Control (lib/rss.ts sets it on the Response, which a
  *   prerendered file can't carry).
+ * - A 308 from any `…/index.html` URL to its clean path (`/index.html` → `/`).
  *
  * Must be listed after the Vercel adapter in astro.config.mjs.
  */
@@ -66,11 +67,15 @@ export default function vercelOutputOverrides() {
           if (contentType) overrides[path] = { contentType };
         }
 
-        // Header routes go first, before Vercel's filesystem handler serves the file.
-        config.routes = [...headerRoutes, ...(config.routes ?? [])];
+        // `…/index.html` would otherwise serve a duplicate of the clean URL from
+        // the filesystem. Vercel keeps the query string on the redirect.
+        const indexRedirect = { src: "^/(?:(.*)/)?index\\.html$", headers: { Location: "/$1" }, status: 308 };
+
+        // Both go first, before Vercel's filesystem handler serves the file.
+        config.routes = [indexRedirect, ...headerRoutes, ...(config.routes ?? [])];
         config.overrides = overrides;
         writeFileSync(configPath, JSON.stringify(config, null, "\t"));
-        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes.`);
+        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes and the index.html redirect.`);
       },
     },
   };
