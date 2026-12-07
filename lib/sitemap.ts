@@ -21,7 +21,7 @@ export type SitemapEntry = {
 // only when that page's visible content changes — not for design, metadata or
 // code-only changes — so search engines can keep trusting these dates.
 const pageLastModified = {
-  home: "2026-12-04",
+  home: "2026-12-07",
   aboutUs: "2026-12-04",
   contact: "2026-12-04",
   faq: "2026-12-04",

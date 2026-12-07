@@ -8,6 +8,7 @@ import {
   CURRENCIES,
   DEFAULT_CURRENCY,
   DEVICE_COUNTS,
+  PLAN_DISPLAY_ORDER,
   PLAN_DURATIONS,
   POPULAR_DURATION,
   PRICES,
@@ -132,9 +133,9 @@ export function Pricing() {
       </div>
 
       <div className="mt-12 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {PLAN_DURATIONS.map((duration, index) => {
+        {PLAN_DISPLAY_ORDER.map((duration) => {
           const featured = duration === POPULAR_DURATION
-          const { amount, symbol } = priceParts(PRICES[currency][devices][index], currency)
+          const { amount, symbol } = priceParts(PRICES[currency][devices][PLAN_DURATIONS.indexOf(duration)], currency)
           const whatsappMessage = `Hello! I want to subscribe to *IPTV NOW*.
 
 *Plan:* ${duration}
@@ -168,13 +169,21 @@ export function Pricing() {
                   )}
                 </div>
 
-                <p className="mt-6 flex items-baseline gap-2">
+                <p className={cn("mt-6 flex items-baseline gap-2", featured && "h-12 lg:h-9 xl:h-12")}>
                   {/* Keying on devices and currency remounts the figure on every
                       change, which restarts the enter animation. Smaller at lg,
                       where four narrow cards can't fit "144.99 $US" at 5xl. */}
                   <span
                     key={`${devices}-${currency}`}
-                    className="animate-in fade-in slide-in-from-bottom-2 text-5xl font-bold tracking-tight duration-300 motion-reduce:animate-none lg:text-3xl xl:text-5xl"
+                    className={cn(
+                      "animate-in fade-in slide-in-from-bottom-2 font-bold tracking-tight duration-300 motion-reduce:animate-none",
+                      // The Popular card's figure is one step larger and in the brand red.
+                      // Its line height (and the row height set above) stays at the smaller
+                      // size, so the bigger figure doesn't push the CTA and card bottom down.
+                      featured
+                        ? "text-6xl leading-12 text-primary lg:text-4xl lg:leading-9 xl:text-6xl xl:leading-12"
+                        : "text-5xl lg:text-3xl xl:text-5xl"
+                    )}
                   >
                     {amount}
                   </span>
