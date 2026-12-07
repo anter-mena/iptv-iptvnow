@@ -3,25 +3,32 @@
 import { PostGrid } from "@/components/blog/post-grid";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getAllNews, NEWS_DESCRIPTION, NEWS_SECTION } from "@/lib/news";
+import { pageCount, pageHref, pageSuffix, postsOnPage, POSTS_PER_PAGE } from "@/lib/pagination";
 import { BASE_URL, breadcrumbJsonLd, buildMetadata, itemListJsonLd } from "@/lib/seo";
 
-const base = buildMetadata({
-  title: "IPTV News & Service Updates",
-  description: NEWS_DESCRIPTION,
-  path: NEWS_SECTION.path,
-  keywords: ["iptv news", "iptv canada news", "streaming news", "iptv service updates"],
-});
+/** Page 1 is /news; pages 2+ (/news/page/N) add " – Page N" and canonicalise to themselves. */
+export function newsMetadata(page: number): Metadata {
+  const base = buildMetadata({
+    title: `IPTV News & Service Updates${pageSuffix(page)}`,
+    description: `${NEWS_DESCRIPTION}${pageSuffix(page)}`,
+    path: pageHref(NEWS_SECTION, page),
+    keywords: ["iptv news", "iptv canada news", "streaming news", "iptv service updates"],
+  });
 
-export const metadata: Metadata = {
-  ...base,
-  alternates: {
-    ...base.alternates,
-    types: { "application/rss+xml": `${BASE_URL}${NEWS_SECTION.path}/feed.xml` },
-  },
-};
+  return {
+    ...base,
+    alternates: {
+      ...base.alternates,
+      types: { "application/rss+xml": `${BASE_URL}${NEWS_SECTION.path}/feed.xml` },
+    },
+  };
+}
 
-export default function NewsPage() {
-  const news = getAllNews();
+export const metadata: Metadata = newsMetadata(1);
+
+export default function NewsPage({ page = 1 }: { page?: number }) {
+  const all = getAllNews();
+  const news = postsOnPage(all, page);
 
   return (
     <>
@@ -30,8 +37,9 @@ export default function NewsPage() {
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: NEWS_SECTION.label, path: NEWS_SECTION.path },
+            ...(page > 1 ? [{ name: `Page ${page}`, path: pageHref(NEWS_SECTION, page) }] : []),
           ]),
-          ...(news.length > 0 ? [itemListJsonLd(NEWS_SECTION, news)] : []),
+          ...(news.length > 0 ? [itemListJsonLd(NEWS_SECTION, news, (page - 1) * POSTS_PER_PAGE + 1)] : []),
         ]}
       />
 
@@ -46,6 +54,7 @@ export default function NewsPage() {
       <PostGrid
         posts={news}
         section={NEWS_SECTION}
+        pagination={{ current: page, total: pageCount(all.length) }}
         empty={{
           title: "No updates yet",
           text: "Channel additions, outages and service news will be posted here as they happen. Check back soon.",

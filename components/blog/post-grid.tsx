@@ -1,18 +1,21 @@
 import type { ReactNode } from "react";
 import Link from "@/components/compat/link";
-import { ArrowUpRight, Newspaper } from "lucide-react";
+import { Newspaper } from "lucide-react";
 
+import { Pagination } from "@/components/blog/pagination";
 import { formatDate, type ArticleSection, type PostMeta } from "@/lib/content";
 
-/** Card grid for the blog and news listing pages, with an empty state. */
+/** Article grid for the blog and news listing pages, with pagination and an empty state. */
 export function PostGrid({
   posts,
   section,
   empty,
+  pagination,
 }: {
   posts: PostMeta[];
   section: ArticleSection;
   empty: { title: ReactNode; text: string; link: { label: string; href: string } };
+  pagination?: { current: number; total: number };
 }) {
   if (posts.length === 0) {
     return (
@@ -44,14 +47,14 @@ export function PostGrid({
 
   return (
     <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <ul className="mx-auto grid max-w-6xl gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mx-auto grid max-w-6xl gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {posts.map((post) => (
           <li key={post.slug}>
             <Link
               href={`${section.path}/${post.slug}`}
-              className="group flex h-full flex-col overflow-hidden rounded-sm border bg-card transition-colors hover:border-primary/60 focus-visible:border-primary focus-visible:outline-none"
+              className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
-              <div className="relative aspect-16/9 overflow-hidden border-b bg-muted">
+              <div className="relative aspect-16/9 overflow-hidden bg-muted">
                 {post.image ? (
                   <img
                     src={post.image}
@@ -68,23 +71,19 @@ export function PostGrid({
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col p-4">
-                <h2 className="text-[15px] leading-snug font-semibold tracking-tight group-hover:text-primary">{post.title}</h2>
-                <p className="mt-1.5 line-clamp-2 flex-1 text-[13px] leading-5 text-muted-foreground">
-                  {post.description}
-                </p>
-
-                <div className="mt-3 flex items-center gap-2 border-t pt-3 text-[11px] text-muted-foreground">
-                  <time dateTime={post.date}>{formatDate(post.date)}</time>
-                  <span aria-hidden>·</span>
-                  <span>{post.readingTime} min read</span>
-                  <ArrowUpRight className="ml-auto size-3.5 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-                </div>
+              <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                <span>{post.readingTime} min read</span>
               </div>
+              <h2 className="mt-1.5 text-[15px] leading-snug font-semibold tracking-tight group-hover:text-primary">{post.title}</h2>
+              <p className="mt-1.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground">
+                {post.description}
+              </p>
             </Link>
           </li>
         ))}
       </ul>
+      {pagination && <Pagination section={section} {...pagination} />}
     </section>
   );
 }

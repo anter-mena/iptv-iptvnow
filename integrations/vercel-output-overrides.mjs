@@ -11,6 +11,8 @@
  * - The feeds' Cache-Control (lib/rss.ts sets it on the Response, which a
  *   prerendered file can't carry).
  * - A 308 from any `…/index.html` URL to its clean path (`/index.html` → `/`).
+ * - A 308 from `/blog/page/1` and `/news/page/1` to `/blog` and `/news`: page 1
+ *   of a hub is the hub itself.
  *
  * Must be listed after the Vercel adapter in astro.config.mjs.
  */
@@ -71,11 +73,13 @@ export default function vercelOutputOverrides() {
         // the filesystem. Vercel keeps the query string on the redirect.
         const indexRedirect = { src: "^/(?:(.*)/)?index\\.html$", headers: { Location: "/$1" }, status: 308 };
 
-        // Both go first, before Vercel's filesystem handler serves the file.
-        config.routes = [indexRedirect, ...headerRoutes, ...(config.routes ?? [])];
+        const firstPageRedirect = { src: "^/(blog|news)/page/1$", headers: { Location: "/$1" }, status: 308 };
+
+        // All go first, before Vercel's filesystem handler serves the file.
+        config.routes = [indexRedirect, firstPageRedirect, ...headerRoutes, ...(config.routes ?? [])];
         config.overrides = overrides;
         writeFileSync(configPath, JSON.stringify(config, null, "\t"));
-        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes and the index.html redirect.`);
+        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes and the index.html and page-1 redirects.`);
       },
     },
   };

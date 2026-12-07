@@ -81,13 +81,14 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
-export function itemListJsonLd(section: ArticleSection, posts: PostMeta[]) {
+/** `firstPosition` continues the numbering on later hub pages (13 on page 2). */
+export function itemListJsonLd(section: ArticleSection, posts: PostMeta[], firstPosition = 1) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     itemListElement: posts.map((post, index) => ({
       "@type": "ListItem",
-      position: index + 1,
+      position: firstPosition + index,
       name: post.title,
       url: `${BASE_URL}${section.path}/${post.slug}`,
     })),

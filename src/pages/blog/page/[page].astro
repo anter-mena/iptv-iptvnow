@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import BlogPage, { blogMetadata } from "@/components/pages/blog";
+import { getAllPosts } from "@/lib/blog";
+import { POSTS_PER_PAGE } from "@/lib/pagination";
+
+// Pages 2+ only: page 1 is /blog itself, and /blog/page/1 308-redirects there
+// (integrations/vercel-output-overrides.mjs). Pages past the last one are 404s.
+export const getStaticPaths = (({ paginate }) =>
+  paginate(getAllPosts(), { pageSize: POSTS_PER_PAGE }).filter(
+    (entry) => entry.props.page.currentPage > 1,
+  )) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<BaseLayout metadata={blogMetadata(page.currentPage)}>
+  <BlogPage page={page.currentPage} />
+</BaseLayout>
