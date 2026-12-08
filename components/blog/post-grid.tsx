@@ -61,7 +61,7 @@ export function PostGrid({
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 size-full object-cover transition-opacity duration-300 group-hover:opacity-85 motion-reduce:transition-none"
+                    className="img-skeleton absolute inset-0 size-full object-cover transition-opacity duration-300 group-hover:opacity-85 motion-reduce:transition-none"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-linear-to-br from-brand-red/25 to-brand-dark/5" />

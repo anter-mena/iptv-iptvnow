@@ -86,6 +86,7 @@ export function ImageZoom({
                   alt={alt}
                   fill
                   priority
+                  skeleton={false}
                   className="object-contain"
                   sizes="95vw"
                 />

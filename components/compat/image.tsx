@@ -1,6 +1,7 @@
 import type { CSSProperties, ImgHTMLAttributes } from "react"
 
 import { optimizedImageProps } from "@/lib/image-config"
+import { cn } from "@/lib/utils"
 
 /**
  * Drop-in for the subset of next/image this site uses. It renders the same
@@ -10,6 +11,10 @@ import { optimizedImageProps } from "@/lib/image-config"
  *
  * `priority` images are not lazy-loaded; the page also preloads them in <head>
  * (see `preloadImages` on the root layout), as Next.js did.
+ *
+ * Raster images get a loading skeleton (.img-skeleton in src/styles/globals.css)
+ * painted behind them. Pass `skeleton={false}` for images that don't cover
+ * their whole box (object-contain, transparency), where it would show around them.
  */
 type ImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height" | "loading"> & {
   src: string
@@ -21,6 +26,8 @@ type ImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "h
   unoptimized?: boolean
   quality?: number
   sizes?: string
+  /** Loading placeholder behind the image; defaults to on for everything but SVGs. */
+  skeleton?: boolean
 }
 
 const FILL_STYLE: CSSProperties = {
@@ -46,10 +53,12 @@ export default function Image({
   sizes,
   className,
   style,
+  skeleton,
   ...rest
 }: ImageProps) {
   // Like Next.js: SVGs and unoptimized images are served as-is.
-  const passThrough = unoptimized || src.split("?", 1)[0].endsWith(".svg")
+  const isSvg = src.split("?", 1)[0].endsWith(".svg")
+  const passThrough = unoptimized || isSvg
   const sources = passThrough
     ? { src, srcSet: undefined }
     : optimizedImageProps(src, { width, sizes, quality })
@@ -63,7 +72,7 @@ export default function Image({
       height={fill ? undefined : height}
       decoding="async"
       data-nimg={fill ? "fill" : "1"}
-      className={className}
+      className={(skeleton ?? !isSvg) ? cn("img-skeleton", className) : className}
       style={{ ...(fill ? FILL_STYLE : { color: "transparent" }), ...style }}
       sizes={passThrough ? undefined : sizes}
       srcSet={sources.srcSet}
