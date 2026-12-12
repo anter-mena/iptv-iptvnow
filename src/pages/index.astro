@@ -2,13 +2,14 @@
 import BaseLayout from "@/src/layouts/BaseLayout.astro";
 import { FAQ, FAQS } from "@/components/landing/FAQ";
 import { FeaturesGrid } from "@/components/landing/FeaturesGrid";
-import { Hero } from "@/components/landing/Hero";
+import { HERO_IMAGE, Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Pricing } from "@/components/landing/Pricing";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { TopTen } from "@/components/landing/TopTen";
 import { TrustedBy } from "@/components/landing/TrustedBy";
 import { JsonLd } from "@/components/seo/json-ld";
+import { imagePreload } from "@/components/compat/image";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { CURRENCIES, priceRange } from "@/lib/pricing";
 import { BASE_URL, SITE_NAME, buildMetadata } from "@/lib/seo";
@@ -43,7 +44,7 @@ const productJsonLd = {
 };
 ---
 
-<BaseLayout metadata={metadata} preloadImages={["/BG.jpg"]}>
+<BaseLayout metadata={metadata} preloadImages={[imagePreload(HERO_IMAGE.src, { sizes: HERO_IMAGE.sizes })]}>
   <JsonLd data={[productJsonLd]} />
   <Hero />
   <TrustedBy />

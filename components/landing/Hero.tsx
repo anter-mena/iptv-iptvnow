@@ -4,6 +4,9 @@ import { Layers } from "lucide-react"
 
 import { FREE_TRIAL_WHATSAPP_HREF } from "@/lib/whatsapp"
 
+/** The hero artwork, shared with its preload in src/pages/index.astro. */
+export const HERO_IMAGE = { src: "/BG.jpg", sizes: "100vw" }
+
 export function Hero() {
   return (
     // The negative top margin pulls the artwork up behind the header (57px:
@@ -15,12 +18,12 @@ export function Hero() {
         {/* priority, because this is the largest paint above the fold — left to
             lazy-load it would arrive after the text and pop in. */}
         <Image
-          src="/BG.jpg"
+          src={HERO_IMAGE.src}
           alt=""
           fill
           priority
-          unoptimized
-          sizes="100vw"
+          preloaded
+          sizes={HERO_IMAGE.sizes}
           className="object-cover"
         />
 

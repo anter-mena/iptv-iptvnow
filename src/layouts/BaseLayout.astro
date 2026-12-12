@@ -18,13 +18,17 @@ import { Footer, GRID_PROPS } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
+import type { ImagePreload } from "@/components/compat/image";
 import { renderMetadata, type Metadata } from "@/lib/metadata";
 import { BASE_URL, LOGO_URL, SITE_NAME } from "@/lib/seo";
 
 interface Props {
   metadata: Metadata;
-  /** Images rendered with `priority` on this page, preloaded as Next.js did. */
-  preloadImages?: string[];
+  /**
+   * The page's LCP image, preloaded at high priority. Build it with
+   * imagePreload() from components/compat/image so it matches the <img> srcset.
+   */
+  preloadImages?: ImagePreload[];
 }
 
 const { metadata, preloadImages = [] } = Astro.props;
@@ -69,7 +73,9 @@ const siteJsonLd = {
     <link rel="preload" href={geistLatin} as="font" crossorigin="" type="font/woff2" />
     {/* The header logo is a priority image on every page. */}
     <link rel="preload" as="image" href="/logo-footer.svg" />
-    {preloadImages.map((href) => <link rel="preload" as="image" href={href} />)}
+    {preloadImages.map((image) => (
+      <link rel="preload" as="image" href={image.href} imagesrcset={image.srcSet} imagesizes={image.sizes} fetchpriority="high" />
+    ))}
     <link rel="preload" href="https://www.googletagmanager.com/gtag/js?id=G-P066N3XSSX" as="script" />
     <meta name="theme-color" content="#010101" />
     <meta name="color-scheme" content="dark" />

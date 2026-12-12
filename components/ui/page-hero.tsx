@@ -20,7 +20,7 @@ export function PageHero({ title, description, subtitle, className }: PageHeroPr
   return (
     <section
       className={cn(
-        "page-header-rails px-6 py-24 text-center md:py-32 lg:px-8",
+        "page-header-rails page-banner px-6 py-24 text-center md:py-32 lg:px-8",
         className
       )}
     >

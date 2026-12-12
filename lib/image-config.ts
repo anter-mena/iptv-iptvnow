@@ -9,7 +9,9 @@ export const IMAGE_CONFIG = {
   deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
   imageSizes: [32, 48, 64, 96, 128, 256, 384],
   qualities: [75],
-  minimumCacheTTL: 14400,
+  // One week: optimized images stay in Vercel's cache (and are served with a
+  // matching max-age) instead of being revalidated every 4 hours.
+  minimumCacheTTL: 604800,
   /** Vercel's optimizer endpoint (Next.js used /_next/image, which Vercel served from the same optimizer). */
   path: "/_vercel/image",
 } as const;

@@ -14,7 +14,7 @@ export function InstallationHero({
   ctaLabel = "Choose Your Device",
 }: InstallationHeroProps) {
   return (
-    <section className="page-header-rails border-b px-6 py-24 text-center lg:px-8">
+    <section className="page-header-rails page-banner border-b px-6 py-24 text-center lg:px-8">
       <div className="animate-fade-up">
         <p className="page-eyebrow">{eyebrow}</p>
         <h1 className="text-2xl font-medium tracking-tight md:text-3xl">{title}</h1>

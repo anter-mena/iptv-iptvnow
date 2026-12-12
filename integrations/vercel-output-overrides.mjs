@@ -13,6 +13,7 @@
  * - A 308 from any `…/index.html` URL to its clean path (`/index.html` → `/`).
  * - A 308 from `/blog/page/1` and `/news/page/1` to `/blog` and `/news`: page 1
  *   of a hub is the hub itself.
+ * - A one-week Cache-Control on images and videos from public/ (STATIC_MEDIA_CACHE).
  *
  * Must be listed after the Vercel adapter in astro.config.mjs.
  */
@@ -21,6 +22,16 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FEED_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600";
+// Images and videos from public/ (/assets/*, /blog/*.webp, the hero photo, logos,
+// posters, videos) are served by Vercel with max-age=0, so the browser re-checks
+// every one on every page view. They rarely change: cache them for a week and
+// revalidate in the background for a day after that. HTML, feeds, sitemaps,
+// robots.txt and the verification/key files keep the default.
+const STATIC_MEDIA_CACHE = "public, max-age=604800, stale-while-revalidate=86400";
+// (/_astro/ files already get an immutable year from the adapter; /_vercel/image
+// takes its TTL from minimumCacheTTL in the image config.)
+const STATIC_MEDIA_ROUTE = "^/(?!_vercel/|_astro/)(?:.*/)?[^/]+[.](?:avif|gif|ico|jpe?g|mp4|png|svg|webm|webp)$";
+
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
@@ -74,12 +85,13 @@ export default function vercelOutputOverrides() {
         const indexRedirect = { src: "^/(?:(.*)/)?index\\.html$", headers: { Location: "/$1" }, status: 308 };
 
         const firstPageRedirect = { src: "^/(blog|news)/page/1$", headers: { Location: "/$1" }, status: 308 };
+        const mediaHeaders = { src: STATIC_MEDIA_ROUTE, headers: { "Cache-Control": STATIC_MEDIA_CACHE }, continue: true };
 
         // All go first, before Vercel's filesystem handler serves the file.
-        config.routes = [indexRedirect, firstPageRedirect, ...headerRoutes, ...(config.routes ?? [])];
+        config.routes = [indexRedirect, firstPageRedirect, ...headerRoutes, mediaHeaders, ...(config.routes ?? [])];
         config.overrides = overrides;
         writeFileSync(configPath, JSON.stringify(config, null, "\t"));
-        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes and the index.html and page-1 redirects.`);
+        logger.info(`Added ${Object.keys(overrides).length} content-type overrides and ${headerRoutes.length} header routes, the media cache route and the index.html and page-1 redirects.`);
       },
     },
   };

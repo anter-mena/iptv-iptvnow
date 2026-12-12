@@ -581,6 +581,24 @@
 }
 
 @layer components {
+  /* Inner-page banner: one height on every inner page (not the home hero, not
+     posts). 398px from 768 up (the installation hero, the tallest banner) and
+     442px on mobile (the installation hub). Content stays vertically centred;
+     a banner with more content, e.g. a device page with a long title, grows
+     past the minimum and never clips. */
+  .page-banner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 27.625rem;
+  }
+
+  @media (min-width: 48rem) {
+    .page-banner {
+      min-height: 24.875rem;
+    }
+  }
+
   .img-skeleton {
     background-color: var(--img-skeleton-base);
     background-image: linear-gradient(100deg, transparent 30%, var(--img-skeleton-shine) 50%, transparent 70%);

@@ -43,7 +43,7 @@ export default function BlogPage({ page = 1 }: { page?: number }) {
         ]}
       />
 
-      <section className="page-header-rails border-b px-6 py-12 text-center lg:px-8 lg:py-14">
+      <section className="page-header-rails page-banner border-b px-6 py-12 text-center lg:px-8 lg:py-14">
         <p className="page-eyebrow">Streaming Insights</p>
         <h1 className="text-2xl font-medium tracking-tight md:text-3xl">IPTV NOW Blog</h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-muted-foreground md:text-base">

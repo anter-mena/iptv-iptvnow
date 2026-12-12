@@ -76,7 +76,7 @@ const DOT_SHADOW =
 export default function ContactPage({ form }: { form?: ReactNode }) {
   return (
     <>
-      <section className="page-header-rails border-b px-6 py-24 text-center lg:px-8">
+      <section className="page-header-rails page-banner border-b px-6 py-24 text-center lg:px-8">
         <p className="page-eyebrow">Get in Touch</p>
         <h1 className="text-2xl font-medium tracking-tight md:text-3xl">
           Contact

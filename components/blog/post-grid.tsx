@@ -3,7 +3,17 @@ import Link from "@/components/compat/link";
 import { Newspaper } from "lucide-react";
 
 import { Pagination } from "@/components/blog/pagination";
+import Image from "@/components/compat/image";
 import { formatDate, type ArticleSection, type PostMeta } from "@/lib/content";
+
+/**
+ * Rendered width of a cover in the 1/2/4-column grid: 273px in the 1152px
+ * container from 1216px up, about a quarter / half / the full viewport below.
+ */
+const COVER_SIZES = "(min-width: 1216px) 273px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw";
+
+/** Covers in the first row (four columns on desktop) load eagerly. */
+const FIRST_ROW = 4;
 
 /** Article grid for the blog and news listing pages, with pagination and an empty state. */
 export function PostGrid({
@@ -48,7 +58,7 @@ export function PostGrid({
   return (
     <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <ul className="mx-auto grid max-w-6xl gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {posts.map((post) => (
+        {posts.map((post, index) => (
           <li key={post.slug}>
             <Link
               href={`${section.path}/${post.slug}`}
@@ -56,12 +66,15 @@ export function PostGrid({
             >
               <div className="relative aspect-16/9 overflow-hidden bg-muted">
                 {post.image ? (
-                  <img
+                  // First row eager (the first one at high priority), the rest lazy.
+                  <Image
                     src={post.image}
                     alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="img-skeleton absolute inset-0 size-full object-cover transition-opacity duration-300 group-hover:opacity-85 motion-reduce:transition-none"
+                    fill
+                    sizes={COVER_SIZES}
+                    priority={index < FIRST_ROW}
+                    fetchPriority={index === 0 ? "high" : index < FIRST_ROW ? "auto" : undefined}
+                    className="object-cover transition-opacity duration-300 group-hover:opacity-85 motion-reduce:transition-none"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-linear-to-br from-brand-red/25 to-brand-dark/5" />
